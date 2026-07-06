@@ -2,6 +2,8 @@
 
 A 2D maze-navigation game built with **Python + Pygame**, in which an autonomous mouse explores an **unknown** randomly generated maze using only local wall sensing and a smell (Manhattan-distance) sensor, trying to find the cheese before a 3-minute timer runs out. Built as a university-project-style deliverable, demonstrating clean modular OOP design.
 
+![alt text](image-1.png)
+
 ## Objective
 
 Watch (and configure) an autonomous mouse as it explores a randomly generated 30x30 maze, trying to reach the **Cheese** at the **End** cell before the 180-second timer expires. Unlike a simple shortest-path demo, the mouse does **not** know the maze layout, the cheese's coordinates, or the shortest path; it only knows its own position, orientation, which of its four possible moves are currently blocked by a wall, and how far away the cheese smells (Manhattan distance from its current cell).
