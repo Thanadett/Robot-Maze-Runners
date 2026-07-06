@@ -14,7 +14,7 @@ exceed Python's default recursion limit if implemented recursively.
 """
 
 import random
-from cell import Cell
+from modules.core.cell import Cell
 
 
 class Maze:

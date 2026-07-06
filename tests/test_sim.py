@@ -6,10 +6,14 @@ import pygame
 pygame.init()
 pygame.display.set_mode((10, 10))
 
-from maze import Maze
-from mouse import Mouse
-from cheese import Cheese
-from navigation_algorithm import GreedySmellNavigator, WallFollowerNavigator
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from modules.core.maze import Maze
+from modules.entities.mouse import Mouse
+from modules.entities.cheese import Cheese
+from modules.ai.navigation_algorithm import GreedySmellNavigator, WallFollowerNavigator
 
 
 def manhattan(a, b):

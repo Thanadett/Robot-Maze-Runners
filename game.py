@@ -17,12 +17,12 @@ import time
 
 import pygame
 
-from maze import Maze
-from mouse import Mouse
-from cheese import Cheese
-from navigation_algorithm import GreedySmellNavigator
-from timer import Timer
-from renderer import Renderer
+from modules.core.maze import Maze
+from modules.entities.mouse import Mouse
+from modules.entities.cheese import Cheese
+from modules.ai.navigation_algorithm import GreedySmellNavigator
+from modules.core.timer import Timer
+from modules.rendering.renderer import Renderer
 
 # Game states
 STATE_PLAYING = "playing"
