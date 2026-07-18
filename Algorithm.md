@@ -1,29 +1,41 @@
-# Algorithm 1: Mouse Navigation Decision Procedure
+# Algorithm 1  Mouse Navigation Procedure
 
-1. Place the mouse at the Start cell and initialize its memory.
-2. Set the elapsed time to zero.
-3. Repeat until the mouse reaches the Cheese or the time limit expires.
-4.     Observe the surrounding environment using local sensing.
-5.     Identify all valid movement actions
-       (Forward, Left, Right, Backward).
-6.     Remove actions that are blocked by walls.
-7.     If multiple actions remain, avoid immediately returning to the
-       previously visited cell whenever possible.
-8.     Prefer actions leading to cells that have been visited fewer times.
-9.     If two or more actions have the same priority,
-       compare their smell information and choose the direction that is
-       expected to reduce the smell distance.
-10.    If a tie still exists, randomly select one of the remaining actions.
-11.    Execute the selected action and move exactly one cell.
-12.    Update the visited record, movement history, and smell belief.
-13.    Increase the computation counter by one.
-14. End Repeat.
+Input:
+    Maze M
+    Start position S
+    Cheese position G
+    Time limit T = 180 s
 
-15. If the mouse reaches the Cheese then
-16.     Display "Success" together with the completion time.
-17. Else
-18.     Display "Time Limit Exceeded".
-19. End If.
+Output:
+    Success or Time Limit Exceeded
+
+1.  Initialize the mouse at the Start position S.
+2.  Initialize the visited list, movement history, and computation counter.
+3.  Start the timer.
+4.  while the Cheese has not been reached do
+5.      if elapsed time > T then
+6.          return "Time Limit Exceeded"
+7.      end if
+8.
+9.      Sense the surrounding cells.
+10.     Determine all feasible actions
+        {Forward, Left, Right, Backward}.
+11.     Discard actions blocked by walls.
+12.     Evaluate each feasible action using the navigation policy:
+13.         • Number of previous visits.
+14.         • Estimated smell distance to the Cheese.
+15.         • Movement history to reduce repeated exploration.
+16.     Select the action with the highest priority score.
+17.     If multiple actions have the same priority, randomly select one.
+18.     Execute the selected action and move exactly one cell.
+19.     Update the current position, visited list,
+        movement history, and smell information.
+20.     computation_counter ← computation_counter + 1
+21. end while
+22.
+23. Display "Success".
+24. Display the completion time.
+25. Display the total number of computations.
 
 ## Notes
 
