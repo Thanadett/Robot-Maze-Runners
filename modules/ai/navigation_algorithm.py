@@ -32,8 +32,8 @@ containing exactly what a real robot mouse could sense:
 
 It has no access to the maze grid, no access to cheese coordinates, and
 never computes a global shortest path. All it may keep is its own
-lightweight memory (visited cells, movement history, previous smell
-distance, and a belief about which compass directions are promising).
+lightweight memory (visited cells, movement history, and a belief about
+which compass directions are promising).
 """
 
 import time
@@ -46,6 +46,8 @@ ACTIONS = ('F', 'L', 'R', 'B')
 # needs to import Mouse/Maze internals - it only reasons about directions
 # as plain strings).
 OPPOSITE = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E'}
+LEFT_OF = {'N': 'W', 'W': 'S', 'S': 'E', 'E': 'N'}
+RIGHT_OF = {'N': 'E', 'E': 'S', 'S': 'W', 'W': 'N'}
 DELTA = {'N': (-1, 0), 'S': (1, 0), 'E': (0, 1), 'W': (0, -1)}
 
 
@@ -56,7 +58,7 @@ class NavigationAlgorithm:
     Subclasses implement `decide(observation)` and may override
     `after_move(...)` to update their own memory. The base class
     provides the shared memory structures (visited cells, movement
-    history, previous smell distance) and the decision-time bookkeeping
+    history) and the decision-time bookkeeping
     used for the HUD's "computation time" metric, so new algorithms
     (Bug Algorithm, Hill Climbing variants, etc.) can be added by only
     writing the decision logic itself.
@@ -74,7 +76,6 @@ class NavigationAlgorithm:
         """Clear all memory - called at the start of every new maze/run."""
         self.visited = {}            # (row, col) -> visit count (unbounded, full memory)
         self.history = deque(maxlen=30)  # last N positions - short-term "tabu" window
-        self.last_distance = None    # smell distance before the last move
         self.previous_position = None  # the cell occupied just before the current one
         self._decision_times_ms = []  # for the average computation-time HUD stat
 
@@ -112,7 +113,6 @@ class NavigationAlgorithm:
             self.previous_position = observation["position"]  # the cell we just left
             self.visited[new_position] = self.visited.get(new_position, 0) + 1
             self.history.append(new_position)
-        self.last_distance = new_distance
 
     # ------------------------------------------------------------------
     # Subclass hook
@@ -251,16 +251,14 @@ class GreedySmellNavigator(NavigationAlgorithm):
 
     @staticmethod
     def _direction_for_action(orientation, action):
-        left_of = {'N': 'W', 'W': 'S', 'S': 'E', 'E': 'N'}
-        right_of = {'N': 'E', 'E': 'S', 'S': 'W', 'W': 'N'}
         if action == 'F':
             return orientation
         if action == 'B':
             return OPPOSITE[orientation]
         if action == 'L':
-            return left_of[orientation]
+            return LEFT_OF[orientation]
         if action == 'R':
-            return right_of[orientation]
+            return RIGHT_OF[orientation]
         raise ValueError(f"Unknown action: {action}")
 
 
@@ -286,9 +284,6 @@ class WallFollowerNavigator(NavigationAlgorithm):
 
     name = "Right-Hand Wall Follower"
 
-    LEFT_OF = {'N': 'W', 'W': 'S', 'S': 'E', 'E': 'N'}
-    RIGHT_OF = {'N': 'E', 'E': 'S', 'S': 'W', 'W': 'N'}
-
     def reset(self):
         super().reset()
         self.belief_orientation = None  # compass direction of last travel
@@ -303,9 +298,9 @@ class WallFollowerNavigator(NavigationAlgorithm):
         # Right-hand-rule preference, expressed as absolute compass
         # directions relative to the believed travel direction.
         preferred_directions = [
-            self.RIGHT_OF[self.belief_orientation],
+            RIGHT_OF[self.belief_orientation],
             self.belief_orientation,
-            self.LEFT_OF[self.belief_orientation],
+            LEFT_OF[self.belief_orientation],
             OPPOSITE[self.belief_orientation],
         ]
 
@@ -322,14 +317,12 @@ class WallFollowerNavigator(NavigationAlgorithm):
         """Inverse of Mouse.direction_for_action: which relative action
         moves the mouse toward `target_direction`, given its TRUE
         current chassis orientation."""
-        left_of = {'N': 'W', 'W': 'S', 'S': 'E', 'E': 'N'}
-        right_of = {'N': 'E', 'E': 'S', 'S': 'W', 'W': 'N'}
         if target_direction == true_orientation:
             return 'F'
         if target_direction == OPPOSITE[true_orientation]:
             return 'B'
-        if target_direction == left_of[true_orientation]:
+        if target_direction == LEFT_OF[true_orientation]:
             return 'L'
-        if target_direction == right_of[true_orientation]:
+        if target_direction == RIGHT_OF[true_orientation]:
             return 'R'
         raise ValueError("Unreachable direction mapping")

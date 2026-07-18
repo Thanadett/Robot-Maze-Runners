@@ -114,6 +114,7 @@ class Game:
         self.state = STATE_PLAYING
         self.ai_running = False
         self.move_accumulator_ms = 0.0
+        self.success_time = None
 
         # Live HUD stats updated as the mouse explores.
         self.smell_distance = manhattan_distance(self.mouse.position(), self.cheese.position())
@@ -227,6 +228,7 @@ class Game:
         if self.mouse.position() == self.cheese.position():
             self.state = STATE_WIN
             self.timer.stop()
+            self.success_time = TIME_LIMIT_SECONDS - self.timer.remaining_seconds()
         elif self.timer.is_expired():
             self.state = STATE_GAME_OVER
 
@@ -261,10 +263,13 @@ class Game:
         self.renderer.draw_hud(self.screen, stats)
 
         if self.state == STATE_WIN:
+            subtitle = "Press R to Restart or ESC to Exit"
+            if self.success_time is not None:
+                subtitle = f"Success in {self.success_time:.1f}s - Press R to Restart or ESC to Exit"
             self.renderer.draw_overlay_message(
                 maze_surface,
                 "CHEESE FOUND!",
-                "Press R to Restart or ESC to Exit",
+                subtitle,
                 (60, 220, 100),
             )
         elif self.state == STATE_GAME_OVER:

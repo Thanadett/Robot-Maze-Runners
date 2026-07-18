@@ -1,14 +1,8 @@
-import os
-os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
-os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
-
-import pygame
-pygame.init()
-pygame.display.set_mode((10, 10))
-
+import random
 import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from modules.core.maze import Maze
 from modules.entities.mouse import Mouse
@@ -22,7 +16,6 @@ def manhattan(a, b):
 
 def run_one(algo_cls, rows=30, cols=30, max_steps=20000, seed=None):
     if seed is not None:
-        import random
         random.seed(seed)
     maze = Maze(rows, cols)
     maze.generate()
@@ -49,13 +42,20 @@ def run_one(algo_cls, rows=30, cols=30, max_steps=20000, seed=None):
     return None, nav.average_decision_time_ms
 
 
-for algo_name, algo_cls in [("GreedySmellNavigator", GreedySmellNavigator),
-                            ("WallFollowerNavigator", WallFollowerNavigator)]:
-    results = []
-    for seed in range(5):
-        steps, avg_ms = run_one(algo_cls, seed=seed)
-        results.append(steps)
-        print(f"{algo_name} seed={seed}: steps={steps} avg_decision_ms={avg_ms:.5f}")
-    solved = sum(1 for r in results if r is not None)
-    print(f"{algo_name}: solved {solved}/{len(results)}")
-    print("---")
+def main():
+    algorithms = (
+        ("GreedySmellNavigator", GreedySmellNavigator),
+        ("WallFollowerNavigator", WallFollowerNavigator),
+    )
+    for algo_name, algo_cls in algorithms:
+        results = []
+        for seed in range(5):
+            steps, avg_ms = run_one(algo_cls, seed=seed)
+            results.append(steps)
+            print(f"{algo_name} seed={seed}: steps={steps} avg_decision_ms={avg_ms:.5f}")
+        solved = sum(result is not None for result in results)
+        print(f"{algo_name}: solved {solved}/{len(results)}")
+        print("---")
+
+if __name__ == "__main__":
+    main()
